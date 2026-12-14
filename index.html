@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Funil — Mundo Empreendedor</title>
+<meta name="description" content="Funil de vendas e simulador de metas do Mundo Empreendedor: da meta ao plano de ação diário, com previsibilidade.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B1423;--blue:#174BDE;--blue-light:#7FA6FF;--off:#F5F5F2;--grey:#D9DEE5;--muted:#9AA7BC;--line:rgba(217,222,229,.14);--card:rgba(255,255,255,.04);--green:#1FA855;--amber:#E8A33D}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Manrope','Montserrat',sans-serif;background:var(--navy);color:var(--off);min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 64px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:36px}
+.brand{font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;line-height:1.35}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.brand .rule{width:44px;height:3px;background:var(--blue);margin-top:8px;border-radius:2px}
+.tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue-light);border:1px solid rgba(127,166,255,.4);padding:6px 12px;border-radius:999px;white-space:nowrap}
+.ctx{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue-light);font-weight:700;margin-bottom:14px}
+h1{font-family:'Montserrat',sans-serif;font-size:clamp(32px,6vw,54px);font-weight:800;line-height:1.08;letter-spacing:-.01em}
+h1 em,h2 em{font-family:'Playfair Display',serif;font-style:italic;font-weight:600;color:var(--blue-light)}
+h2{font-family:'Montserrat',sans-serif;font-size:clamp(22px,4vw,30px);font-weight:800;line-height:1.15}
+.lead{color:var(--grey);font-size:16px;line-height:1.65;margin:18px 0 8px;max-width:700px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;margin-top:26px}
+.card>h2{margin-bottom:6px}
+.hint{color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:680px){.grid,.grid3{grid-template-columns:1fr}}
+label{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;display:block}
+input,select,textarea{width:100%;margin-top:8px;background:rgba(255,255,255,.06);border:1px solid rgba(217,222,229,.25);border-radius:12px;padding:13px 14px;color:var(--off);font-family:inherit;font-size:15px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue-light)}
+select option{background:var(--navy);color:var(--off)}
+textarea{resize:vertical;min-height:64px;line-height:1.5}
+.btn{display:inline-block;background:var(--blue);color:#fff;border:none;border-radius:12px;padding:14px 22px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:transform .15s,background .15s;text-decoration:none;text-align:center}
+.btn:hover{background:#2B5FEE;transform:translateY(-1px)}
+.btn.ghost{background:transparent;border:1px solid rgba(217,222,229,.35);color:var(--off)}
+.btn.whats{background:var(--green)} .btn.whats:hover{background:#25C05F}
+.btn.small{padding:9px 14px;font-size:13px;border-radius:10px}
+.btn.danger{background:transparent;border:1px solid rgba(232,120,120,.5);color:#F0A3A3}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:22px}
+.saved-note{color:var(--muted);font-size:13px;margin-left:auto}
+.stage,.channel,.plan-row{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px}
+.stage-head,.channel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px}
+.stage-num{font-family:'Montserrat',sans-serif;font-weight:800;color:var(--blue-light);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.icon-btn{background:none;border:1px solid rgba(217,222,229,.3);color:var(--muted);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:15px;flex:none}
+.icon-btn:hover{color:var(--off);border-color:var(--blue-light)}
+.rate-q{font-size:17px;font-weight:700;line-height:1.45}
+.rate-inputs{display:grid;grid-template-columns:1fr auto 1fr auto;gap:12px;align-items:end;margin-top:12px}
+@media(max-width:680px){.rate-inputs{grid-template-columns:1fr 1fr}}
+.rate-inputs .de{color:var(--muted);font-weight:700;padding-bottom:14px;text-align:center}
+.rate-badge{background:rgba(23,75,222,.18);border:1px solid rgba(127,166,255,.45);color:var(--blue-light);font-weight:800;border-radius:12px;padding:12px 16px;font-size:18px;text-align:center;min-width:96px}
+.funnel-viz{margin-top:10px;display:grid;gap:10px}
+.fbar{border-radius:14px;padding:16px 20px;background:linear-gradient(90deg,rgba(23,75,222,.85),rgba(23,75,222,.35));border:1px solid rgba(127,166,255,.35);min-width:230px;transition:width .4s}
+.fbar:last-child{background:linear-gradient(90deg,#174BDE,#0E2E8A)}
+.fbar .fname{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#CFDEFF}
+.fbar .fvol{font-family:'Montserrat',sans-serif;font-size:34px;font-weight:800;line-height:1.1}
+.fbar .fmeta{color:#CFDEFF;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+@media(max-width:680px){.kpis{grid-template-columns:1fr}}
+.kpi{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:20px}
+.kpi small{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.kpi b{display:block;font-family:'Montserrat',sans-serif;font-size:32px;font-weight:800;margin:8px 0 4px;color:var(--blue-light)}
+.kpi p{color:var(--grey);font-size:13px;line-height:1.55}
+.channel.best{border-color:rgba(127,166,255,.6);background:rgba(23,75,222,.12)}
+.best-tag{display:inline-block;background:var(--blue);color:#fff;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:4px 10px;margin-left:8px;vertical-align:middle}
+.warn{color:var(--amber);font-size:14px;font-weight:600;margin-top:12px}
+.sim-out{margin-top:16px;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px;font-size:15px}
+.sim-out div{display:flex;justify-content:space-between;gap:12px}
+.sim-out span{color:var(--muted)} .sim-out b{font-family:'Montserrat',sans-serif}
+.gain{color:#5BD98A!important}
+ul.rec{padding-left:20px;color:var(--grey);line-height:1.75;font-size:15px;margin-top:10px}
+.saved-item{display:flex;justify-content:space-between;align-items:center;gap:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:12px;flex-wrap:wrap}
+.saved-item b{font-family:'Montserrat',sans-serif}
+.saved-item small{display:block;color:var(--muted);margin-top:2px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px}
+@media(max-width:640px){.actions{grid-template-columns:1fr}}
+footer{margin-top:48px;color:var(--muted);font-size:13px;text-align:center;line-height:1.7}
+#printReport{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;color:#0B1423}
+  .wrap>*{display:none!important}
+  #printReport{display:block!important;max-width:100%}
+  #printReport .p-brand{font-family:'Montserrat',sans-serif;font-weight:800;font-size:16px}
+  #printReport .p-rule{width:56px;height:4px;background:#174BDE;margin:10px 0;border-radius:2px}
+  #printReport h1{font-size:30px;margin:14px 0 6px}
+  #printReport h1 em{color:#174BDE}
+  #printReport h2{font-size:17px;margin:22px 0 10px;color:#0B1423}
+  #printReport p,#printReport li{color:#3A465C;line-height:1.65;font-size:13px}
+  #printReport table{width:100%;border-collapse:collapse;font-size:13px}
+  #printReport th,#printReport td{border-bottom:1px solid #D9DEE5;padding:8px 6px;text-align:left;vertical-align:top}
+  #printReport th{color:#5A6A85;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+  #printReport .p-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+  #printReport .p-kpi{background:#F5F5F2;border:1px solid #D9DEE5;border-radius:12px;padding:14px;break-inside:avoid}
+  #printReport .p-kpi small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#5A6A85;font-weight:700}
+  #printReport .p-kpi b{display:block;font-family:'Montserrat',sans-serif;font-size:24px;color:#174BDE;margin:4px 0}
+  #printReport section{break-inside:avoid}
+  #printReport .p-foot{margin-top:28px;color:#5A6A85;font-size:12px;text-align:center}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">Mundo Empreendedor<small>@mundoempreendedor.hub</small><div class="rule"></div></div>
+  <div class="tag">Funil</div>
+</header>
+
+<div class="ctx">Funil de vendas · Simulador de metas</div>
+<h1>Meta não é sorte.<br>É <em>conta</em> de baixo pra cima.</h1>
+<p class="lead">Previsibilidade comercial: em vez de cobrar o fechamento no fim do mês, você descobre quantas atividades cada etapa precisa gerar — e cobra o plano de ação diário, que é a causa. Preencha na ordem: a conta se monta sozinha.</p>
+
+<div class="toolbar">
+  <button class="btn ghost small" id="btnNew">Novo funil</button>
+  <button class="btn ghost small" id="btnSaveList">Salvar na lista</button>
+  <span class="saved-note" id="savedNote"></span>
+</div>
+
+<section class="card">
+  <h2>1 · <em>Identificação</em></h2>
+  <p class="hint">Um funil por produto, segmento ou carteira. Se a empresa vende coisas diferentes para públicos diferentes, cada um ganha o seu funil.</p>
+  <div class="grid">
+    <div><label for="empresa">Empresa</label><input type="text" id="empresa" placeholder="Nome da empresa"></div>
+    <div><label for="funilNome">Nome do funil</label><input type="text" id="funilNome" placeholder="Ex.: Produto principal · Carteira A"></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>2 · Meta e <em>ticket médio</em></h2>
+  <p class="hint">Ticket médio é o faturamento dividido pelo número de negócios fechados. Meta ÷ ticket = quantos fechamentos você precisa fazer. É daí que a conta parte.</p>
+  <div class="grid">
+    <div><label for="meta">Meta de faturamento (R$)</label><input type="number" id="meta" min="0" step="any" inputmode="decimal"></div>
+    <div><label for="ticket">Ticket médio (R$)</label><input type="number" id="ticket" min="0" step="any" inputmode="decimal"></div>
+    <div><label for="vendedores">Vendedores na operação</label><input type="number" id="vendedores" min="1" step="1" inputmode="numeric"></div>
+    <div><label for="diasUteis">Dias úteis para bater a meta</label><input type="number" id="diasUteis" min="1" step="1" inputmode="numeric"></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><small>Fechamentos necessários</small><b id="kFechamentos">—</b><p id="kFechamentosSub">Meta dividida pelo ticket médio, arredondando pra cima.</p></div>
+    <div class="kpi"><small>Taxa geral do funil</small><b id="kTaxaGeral">—</b><p>Fechamentos ÷ volume do topo. Com esse número, qualquer nova meta vira volume de topo na hora.</p></div>
+    <div class="kpi"><small>Atividades por vendedor / dia</small><b id="kAtividades">—</b><p id="kAtividadesSub">O plano de ação diário: é isso que se cobra todo dia, não o fechamento.</p></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>3 · Etapas do <em>processo de venda</em></h2>
+  <p class="hint">De 3 a 5 etapas, com a nomenclatura do dia a dia da empresa — simplifique. Cada etapa precisa de um critério claro do que conta como "entrou": visita quente é conversa sobre o produto, necessidade descoberta e próximo passo marcado. Não é só tomar café.</p>
+  <div id="stages"></div>
+  <div class="toolbar"><button class="btn ghost small" id="btnAddStage">+ Adicionar etapa</button><span class="saved-note" id="stageNote"></span></div>
+</section>
+
+<section class="card">
+  <h2>4 · Taxas de conversão, <em>de baixo pra cima</em></h2>
+  <p class="hint">Comece pela etapa mais perto do fechamento e suba. Pergunta simples, na base 10: de cada 10, quantas avançam? Na prospecção a base pode subir (ex.: de cada 15, 5 avançam) — é só ajustar o número da esquerda. A conta divide até o topo, arredondando pra cima.</p>
+  <div id="rates"></div>
+</section>
+
+<section class="card">
+  <h2>Seu funil, <em>montado</em></h2>
+  <p class="hint" id="funnelHint">Volumes necessários em cada etapa para a meta fechar.</p>
+  <div class="funnel-viz" id="funnelViz"></div>
+  <div class="kpis">
+    <div class="kpi"><small>Volume do topo</small><b id="kTopo">—</b><p id="kTopoSub"></p></div>
+    <div class="kpi"><small>Por vendedor</small><b id="kPorVendedor">—</b><p id="kPorVendedorSub"></p></div>
+    <div class="kpi"><small>Por dia, time todo</small><b id="kPorDia">—</b><p id="kPorDiaSub"></p></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>5 · Canais de <em>aquisição</em></h2>
+  <p class="hint">De onde vem o volume do topo. Defina no mínimo 5 canais: canal único é risco — se ele falha, a meta do dia e a do mês caem junto. A <b>base atual de clientes</b> é o canal mais lucrativo: o relacionamento já existe, é vender mais para quem já comprou.</p>
+  <div id="channels"></div>
+  <p class="warn" id="channelWarn"></p>
+  <div class="toolbar"><button class="btn ghost small" id="btnAddChannel">+ Adicionar canal</button></div>
+</section>
+
+<section class="card">
+  <h2>6 · Três <em>simulações</em></h2>
+  <p class="hint">Antes de decidir onde colocar energia, simule as três alavancas. Cada uma mostra fechamentos, faturamento e o ganho sobre a meta.</p>
+  <div class="grid3">
+    <div class="stage" style="margin-top:0">
+      <div class="stage-num">Alavanca 1</div>
+      <h2 style="font-size:19px;margin:6px 0">Aumentar a boca do funil</h2>
+      <p class="hint" style="margin-bottom:10px">Prospectar um pouco mais por dia, todo dia.</p>
+      <label>Atividades extras / vendedor / dia</label>
+      <input type="number" id="simBocaExtra" min="0" step="any" inputmode="decimal">
+      <div class="sim-out" id="simBocaOut"></div>
+    </div>
+    <div class="stage" style="margin-top:0">
+      <div class="stage-num">Alavanca 2</div>
+      <h2 style="font-size:19px;margin:6px 0">Melhorar as taxas internas</h2>
+      <p class="hint" style="margin-bottom:10px" id="simTaxaHint">Atuar na menor taxa do funil.</p>
+      <label>Melhora na taxa (pontos percentuais)</label>
+      <input type="number" id="simTaxaPP" min="0" max="90" step="any" inputmode="decimal">
+      <div class="sim-out" id="simTaxaOut"></div>
+    </div>
+    <div class="stage" style="margin-top:0">
+      <div class="stage-num">Alavanca 3</div>
+      <h2 style="font-size:19px;margin:6px 0">Melhorar o ticket médio</h2>
+      <p class="hint" style="margin-bottom:10px">Cross-sell (produto complementar) e up-sell (versão superior), sem precisar de mais volume.</p>
+      <label>Aumento no ticket (%)</label>
+      <input type="number" id="simTicketPct" min="0" step="any" inputmode="decimal">
+      <div class="sim-out" id="simTicketOut"></div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Leitura do <em>gargalo</em></h2>
+  <div id="bottleneck"></div>
+  <h2 style="font-size:19px;margin-top:26px">Plano de ação</h2>
+  <p class="hint" style="margin-top:6px">Ação sem dono e sem prazo é desejo. Edite, adicione e cobre na semana.</p>
+  <div id="plan"></div>
+  <div class="toolbar">
+    <button class="btn ghost small" id="btnAddPlan">+ Adicionar ação</button>
+    <button class="btn ghost small" id="btnGenPlan">Gerar plano a partir do gargalo</button>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Funis <em>salvos</em></h2>
+  <p class="hint">Tudo salva automaticamente neste aparelho. Salve cópias na lista para comparar produtos, segmentos e carteiras.</p>
+  <div id="savedList"></div>
+</section>
+
+<div class="actions">
+  <button class="btn" id="btnPdf">Baixar PDF / Imprimir</button>
+  <a class="btn whats" id="btnWhats" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
+</div>
+
+<footer>
+  <div>Mundo Empreendedor · Negócios conectados. Crescimento com direção.</div>
+  <div>SERVIR · ENTREGAR · PERTENCER</div>
+</footer>
+<div id="printReport"></div>
+</div>
+
+<script>
+'use strict';
+//CALC-START
+function ceilDiv(a,b){return Math.ceil(a/b);}
+function computeFunnel(meta,ticket,rates){
+  if(!(meta>0)||!(ticket>0)||!rates.length)return null;
+  var taxas=rates.map(function(r){return (r.base>0&&r.result>0)?Math.min(r.result/r.base,1):0;});
+  if(taxas.some(function(t){return !(t>0);}))return null;
+  var n=rates.length+1,volumes=new Array(n);
+  volumes[n-1]=ceilDiv(meta,ticket);
+  for(var i=n-2;i>=0;i--)volumes[i]=ceilDiv(volumes[i+1],taxas[i]);
+  var gargalo=0;taxas.forEach(function(t,i){if(t<taxas[gargalo])gargalo=i;});
+  return{fechamentos:volumes[n-1],volumes:volumes,taxas:taxas,taxaGeral:volumes[n-1]/volumes[0],gargalo:gargalo};
+}
+function simBoca(calc,ticket,vendedores,diasUteis,extraPorDia){
+  var topoExtra=extraPorDia*vendedores*diasUteis;
+  var fech=Math.floor((calc.volumes[0]+topoExtra)*calc.taxaGeral);
+  return{topoExtra:topoExtra,fechamentos:fech,faturamento:fech*ticket};
+}
+function simTaxa(calc,pp){
+  var taxas=calc.taxas.slice();
+  taxas[calc.gargalo]=Math.min(taxas[calc.gargalo]+pp/100,1);
+  var v=calc.volumes[0];
+  for(var i=0;i<taxas.length;i++)v=v*taxas[i];
+  return{taxaNova:taxas[calc.gargalo],fechamentos:Math.floor(v)};
+}
+function simTicket(calc,ticket,pct){
+  var novo=ticket*(1+pct/100);
+  return{ticketNovo:novo,fechamentos:calc.fechamentos,faturamento:calc.fechamentos*novo};
+}
+//CALC-END
+
+var LS_KEY='mundo_funil_v1';
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function defaultState(){return{
+  id:uid(),empresa:'',funilNome:'',meta:50000,ticket:1000,vendedores:2,diasUteis:22,
+  stages:[
+    {nome:'Oportunidades',criterio:'Contato com perfil de compra identificado e canal de origem registrado.'},
+    {nome:'Visitas / Reuniões',criterio:'Conversa sobre o produto, necessidade descoberta e próximo passo marcado.'},
+    {nome:'Propostas / Negociações',criterio:'Proposta apresentada com valor, condições e data de decisão combinada.'},
+    {nome:'Negócios fechados',criterio:'Contrato assinado ou pagamento confirmado.'}
+  ],
+  rates:[{base:10,result:3},{base:10,result:6},{base:10,result:4}],
+  channels:[
+    {nome:'Base atual de clientes',origem:'cliente',estrategia:'Reativar quem já comprou: oferta de recompra, produto complementar e revisão de contrato.',frequencia:'Semanal',participacao:30,best:true},
+    {nome:'Indicações',origem:'cliente',estrategia:'Pedir indicação ativa após cada entrega e recompensar quem indica.',frequencia:'A cada fechamento',participacao:20},
+    {nome:'Parcerias e associações',origem:'prospect',estrategia:'Mapear entidades e parceiros do segmento e construir presença recorrente.',frequencia:'Quinzenal',participacao:15},
+    {nome:'Redes sociais',origem:'lead',estrategia:'Conteúdo que mostra a entrega e chama para conversa no direct.',frequencia:'3x por semana',participacao:15},
+    {nome:'Prospecção ativa',origem:'prospect',estrategia:'Lista de empresas com perfil, abordagem direta com roteiro e follow-up marcado.',frequencia:'Diária',participacao:20}
+  ],
+  sim:{bocaExtra:1,taxaPP:10,ticketPct:15},
+  plan:[
+    {acao:'Revisar critério de entrada da etapa do gargalo com o time',dono:'',prazo:''},
+    {acao:'Treinar abordagem e qualificação na passagem mais fraca',dono:'',prazo:''},
+    {acao:'Acompanhar atividades diárias por vendedor no quadro',dono:'',prazo:''}
+  ]
+};}
+var store={current:defaultState(),saved:[]};
+try{var raw=localStorage.getItem(LS_KEY);if(raw){var p=JSON.parse(raw);if(p&&p.current)store=p;}}catch(e){}
+var S=store.current;
+var $=function(id){return document.getElementById(id);};
+var BRL=function(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});};
+var NUM=function(v){return Math.round(v).toLocaleString('pt-BR');};
+var PCT=function(v,d){return (v*100).toLocaleString('pt-BR',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})+'%';};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var saveTimer=null;
+function save(){
+  store.current=S;
+  try{localStorage.setItem(LS_KEY,JSON.stringify(store));}catch(e){}
+  $('savedNote').textContent='Salvo automaticamente às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+}
+function saveSoon(){clearTimeout(saveTimer);saveTimer=setTimeout(save,300);}
+function calc(){return computeFunnel(+S.meta,+S.ticket,S.rates);}
+
+function bindStatic(){
+  [['empresa','empresa'],['funilNome','funilNome'],['meta','meta'],['ticket','ticket'],['vendedores','vendedores'],['diasUteis','diasUteis']].forEach(function(pair){
+    var el=$(pair[0]);el.value=S[pair[1]];
+    el.oninput=function(){S[pair[1]]=(el.type==='number')?(el.value===''?0:+el.value):el.value;saveSoon();updateResults();};
+  });
+  [['simBocaExtra','bocaExtra'],['simTaxaPP','taxaPP'],['simTicketPct','ticketPct']].forEach(function(pair){
+    var el=$(pair[0]);el.value=S.sim[pair[1]];
+    el.oninput=function(){S.sim[pair[1]]=el.value===''?0:+el.value;saveSoon();updateResults();};
+  });
+}
+function renderStages(){
+  $('stages').innerHTML=S.stages.map(function(st,i){
+    return '<div class="stage"><div class="stage-head"><span class="stage-num">Etapa '+(i+1)+(i===S.stages.length-1?' · fechamento':i===0?' · topo':'')+'</span>'+
+    (S.stages.length>3?'<button class="icon-btn" data-del-stage="'+i+'" title="Remover etapa">×</button>':'')+'</div>'+
+    '<div class="grid"><div><label>Nome da etapa</label><input type="text" data-stage-nome="'+i+'" value="'+esc(st.nome)+'"></div>'+
+    '<div><label>Critério de entrada</label><input type="text" data-stage-criterio="'+i+'" value="'+esc(st.criterio)+'" placeholder="O que conta como entrou nesta etapa?"></div></div></div>';
+  }).join('');
+  $('stageNote').textContent=S.stages.length+' de 5 etapas (mínimo 3)';
+  $('btnAddStage').style.display=S.stages.length>=5?'none':'';
+  document.querySelectorAll('[data-stage-nome]').forEach(function(el){el.oninput=function(){S.stages[+el.dataset.stageNome].nome=el.value;saveSoon();renderRates();updateResults();};});
+  document.querySelectorAll('[data-stage-criterio]').forEach(function(el){el.oninput=function(){S.stages[+el.dataset.stageCriterio].criterio=el.value;saveSoon();};});
+  document.querySelectorAll('[data-del-stage]').forEach(function(el){el.onclick=function(){
+    var i=+el.dataset.delStage;S.stages.splice(i,1);
+    S.rates.splice(Math.min(i,S.rates.length-1),1);
+    save();renderStages();renderRates();updateResults();
+  };});
+}
+function renderRates(){
+  var html='';
+  for(var i=S.rates.length-1;i>=0;i--){
+    var de=S.stages[i].nome||('Etapa '+(i+1)),para=S.stages[i+1].nome||('Etapa '+(i+2));
+    var pergunta=(i===S.rates.length-1)
+      ?'De cada <b>'+esc(S.rates[i].base)+'</b> '+esc(de.toLowerCase())+', quantas fecham?'
+      :'De cada <b>'+esc(S.rates[i].base)+'</b> '+esc(de.toLowerCase())+', quantas viram '+esc(para.toLowerCase())+'?';
+    html+='<div class="stage"><div class="stage-num">Passagem '+(i+1)+' → '+(i+2)+(i===S.rates.length-1?' · comece por aqui':'')+'</div>'+
+      '<p class="rate-q" style="margin-top:8px">'+pergunta+'</p>'+
+      '<div class="rate-inputs"><div><label>Base (de cada)</label><input type="number" min="1" step="any" data-rate-base="'+i+'" value="'+S.rates[i].base+'"></div>'+
+      '<div class="de">→ avançam</div>'+
+      '<div><label>Quantas avançam</label><input type="number" min="0" step="any" data-rate-result="'+i+'" value="'+S.rates[i].result+'"></div>'+
+      '<div class="rate-badge" id="rateBadge'+i+'">—</div></div></div>';
+  }
+  $('rates').innerHTML=html;
+  document.querySelectorAll('[data-rate-base]').forEach(function(el){el.oninput=function(){S.rates[+el.dataset.rateBase].base=el.value===''?0:+el.value;saveSoon();updateResults();};});
+  document.querySelectorAll('[data-rate-result]').forEach(function(el){el.oninput=function(){S.rates[+el.dataset.rateResult].result=el.value===''?0:+el.value;saveSoon();updateResults();};});
+}
+function renderChannels(){
+  $('channels').innerHTML=S.channels.map(function(ch,i){
+    return '<div class="channel'+(ch.best?' best':'')+'"><div class="channel-head"><span class="stage-num">Canal '+(i+1)+(ch.best?'<span class="best-tag">Mais lucrativo</span>':'')+'</span>'+
+    '<button class="icon-btn" data-del-channel="'+i+'" title="Remover canal">×</button></div>'+
+    '<div class="grid"><div><label>Nome do canal</label><input type="text" data-ch-nome="'+i+'" value="'+esc(ch.nome)+'"></div>'+
+    '<div><label>Origem</label><select data-ch-origem="'+i+'">'+
+      ['cliente','prospect','lead'].map(function(o){return '<option value="'+o+'"'+(ch.origem===o?' selected':'')+'>'+o.charAt(0).toUpperCase()+o.slice(1)+'</option>';}).join('')+
+    '</select></div>'+
+    '<div><label>Estratégia de aquisição</label><input type="text" data-ch-estrategia="'+i+'" value="'+esc(ch.estrategia)+'" placeholder="Como esse canal gera oportunidade?"></div>'+
+    '<div class="grid" style="gap:12px"><div><label>Frequência</label><input type="text" data-ch-frequencia="'+i+'" value="'+esc(ch.frequencia)+'" placeholder="Ex.: diária, semanal"></div>'+
+    '<div><label>% do volume do topo</label><input type="number" min="0" max="100" step="any" data-ch-part="'+i+'" value="'+ch.participacao+'"></div></div></div>'+
+    '<p class="hint" style="margin:12px 0 0" id="chVol'+i+'"></p></div>';
+  }).join('');
+  var fields=[['nome','data-ch-nome'],['origem','data-ch-origem'],['estrategia','data-ch-estrategia'],['frequencia','data-ch-frequencia']];
+  fields.forEach(function(f){
+    document.querySelectorAll('['+f[1]+']').forEach(function(el){el.oninput=function(){S.channels[+el.getAttribute(f[1])][f[0]]=el.value;saveSoon();};});
+  });
+  document.querySelectorAll('[data-ch-part]').forEach(function(el){el.oninput=function(){S.channels[+el.dataset.chPart].participacao=el.value===''?0:+el.value;saveSoon();updateResults();};});
+  document.querySelectorAll('[data-del-channel]').forEach(function(el){el.onclick=function(){S.channels.splice(+el.dataset.delChannel,1);save();renderChannels();updateResults();};});
+}
+function renderPlan(){
+  $('plan').innerHTML=S.plan.map(function(p,i){
+    return '<div class="plan-row"><div class="stage-head"><span class="stage-num">Ação '+(i+1)+'</span><button class="icon-btn" data-del-plan="'+i+'" title="Remover ação">×</button></div>'+
+    '<label>O que será feito</label><input type="text" data-plan-acao="'+i+'" value="'+esc(p.acao)+'">'+
+    '<div class="grid" style="margin-top:12px"><div><label>Dono</label><input type="text" data-plan-dono="'+i+'" value="'+esc(p.dono)+'" placeholder="Quem responde por isso?"></div>'+
+    '<div><label>Prazo</label><input type="date" data-plan-prazo="'+i+'" value="'+esc(p.prazo)+'"></div></div></div>';
+  }).join('')||'<p class="hint">Nenhuma ação ainda. Gere o plano a partir do gargalo ou adicione manualmente.</p>';
+  [['acao','data-plan-acao'],['dono','data-plan-dono'],['prazo','data-plan-prazo']].forEach(function(f){
+    document.querySelectorAll('['+f[1]+']').forEach(function(el){el.oninput=function(){S.plan[+el.getAttribute(f[1])][f[0]]=el.value;saveSoon();};});
+  });
+  document.querySelectorAll('[data-del-plan]').forEach(function(el){el.onclick=function(){S.plan.splice(+el.dataset.delPlan,1);save();renderPlan();};});
+}
+function renderSaved(){
+  $('savedList').innerHTML=store.saved.length?store.saved.map(function(f){
+    var c=computeFunnel(+f.meta,+f.ticket,f.rates);
+    return '<div class="saved-item"><div><b>'+esc(f.empresa||'Sem empresa')+(f.funilNome?' · '+esc(f.funilNome):'')+'</b>'+
+    '<small>Meta '+BRL(+f.meta||0)+' · ticket '+BRL(+f.ticket||0)+(c?' · '+NUM(c.fechamentos)+' fechamentos · taxa geral '+PCT(c.taxaGeral,1):'')+' · salvo em '+new Date(f.savedAt).toLocaleDateString('pt-BR')+'</small></div>'+
+    '<div style="display:flex;gap:8px"><button class="btn ghost small" data-load="'+f.id+'">Abrir</button><button class="btn danger small" data-del-saved="'+f.id+'">Excluir</button></div></div>';
+  }).join(''):'<p class="hint" style="margin:0">Nenhum funil na lista ainda. Monte o seu e clique em "Salvar na lista".</p>';
+  document.querySelectorAll('[data-load]').forEach(function(el){el.onclick=function(){
+    var f=store.saved.find(function(x){return x.id===el.dataset.load;});
+    if(f){S=JSON.parse(JSON.stringify(f));delete S.savedAt;save();renderAll();window.scrollTo({top:0,behavior:'smooth'});}
+  };});
+  document.querySelectorAll('[data-del-saved]').forEach(function(el){el.onclick=function(){
+    store.saved=store.saved.filter(function(x){return x.id!==el.dataset.delSaved;});save();renderSaved();
+  };});
+}
+function simOutHTML(fech,fat,meta){
+  var ganho=fat-meta;
+  return '<div><span>Fechamentos</span><b>'+NUM(fech)+'</b></div>'+
+    '<div><span>Faturamento</span><b>'+BRL(fat)+'</b></div>'+
+    '<div><span>Ganho sobre a meta</span><b class="'+(ganho>0?'gain':'')+'">'+(ganho>=0?'+':'−')+BRL(Math.abs(ganho)).replace('R$','R$ ')+'</b></div>';
+}
+function bottleneckHTML(c){
+  if(!c)return '<p class="hint" style="margin:0">Preencha meta, ticket e taxas para enxergar o gargalo.</p>';
+  var i=c.gargalo,de=S.stages[i].nome,para=S.stages[i+1].nome;
+  var posicao=i===0?'no topo do funil':(i===c.taxas.length-1?'na reta final, perto do fechamento':'no meio do funil');
+  var recs=[];
+  if(i===0)recs=['Qualifique melhor na entrada: oportunidade sem perfil consome visita de quem compraria.','Revise a abordagem inicial e o roteiro dos primeiros 2 minutos.','Confira se o critério de entrada da primeira etapa está frouxo demais — volume inflado derruba a taxa.'];
+  else if(i===c.taxas.length-1)recs=['Proposta sem data de decisão vira orçamento esquecido: toda proposta sai com próximo passo marcado.','Treine o fechamento: objeção tratada na mesa, não no follow-up.','Revise se a proposta está chegando para quem decide — proposta na mão errada não fecha.'];
+  else recs=['Descoberta fraca gera proposta fraca: aprofunde a necessidade antes de avançar.','Padronize o que precisa acontecer nesta passagem e treine o time nela.','Acompanhe a passagem semanalmente, por vendedor: gargalo sem dono não se move.'];
+  recs.push('Subir esta taxa é a alavanca 2 da simulação: o efeito compõe em todas as etapas abaixo dela, com custo quase zero.');
+  return '<p class="lead" style="margin-top:0">A menor taxa está <b>'+posicao+'</b>: de <b>'+esc(de)+'</b> para <b>'+esc(para)+'</b>, só <b style="color:var(--blue-light)">'+PCT(c.taxas[i],0)+'</b> avançam. É aqui que o funil vaza — e é aqui que a energia rende mais.</p>'+
+    '<ul class="rec">'+recs.map(function(r){return '<li>'+r+'</li>';}).join('')+'</ul>';
+}
+function updateResults(){
+  var c=calc(),vend=Math.max(+S.vendedores||1,1),dias=Math.max(+S.diasUteis||1,1);
+  S.rates.forEach(function(r,i){var b=$('rateBadge'+i);if(b)b.textContent=(r.base>0&&r.result>0)?PCT(Math.min(r.result/r.base,1),0):'—';});
+  if(!c){
+    ['kFechamentos','kTaxaGeral','kAtividades','kTopo','kPorVendedor','kPorDia'].forEach(function(id){$(id).textContent='—';});
+    $('funnelViz').innerHTML='<p class="hint" style="margin:0">Preencha meta, ticket médio e as taxas para montar o funil.</p>';
+    $('bottleneck').innerHTML=bottleneckHTML(null);
+    ['simBocaOut','simTaxaOut','simTicketOut'].forEach(function(id){$(id).innerHTML='<div><span>Aguardando os números do funil</span></div>';});
+    $('channelWarn').textContent=S.channels.length<5?'⚠ Você tem '+S.channels.length+' canal(is). O mínimo é 5: canal único é risco para a meta.':'';
+    updateWhats(null);return;
+  }
+  var topo=c.volumes[0],porDia=topo/vend/dias;
+  $('kFechamentos').textContent=NUM(c.fechamentos);
+  $('kFechamentosSub').textContent=BRL(+S.meta)+' ÷ '+BRL(+S.ticket)+' de ticket = '+NUM(c.fechamentos)+' negócios fechados.';
+  $('kTaxaGeral').textContent=PCT(c.taxaGeral,1);
+  $('kAtividades').textContent=porDia.toLocaleString('pt-BR',{maximumFractionDigits:1});
+  $('kAtividadesSub').textContent=NUM(topo)+' '+ (S.stages[0].nome||'oportunidades').toLowerCase()+' ÷ '+vend+' vendedor(es) ÷ '+dias+' dias úteis.';
+  var maxV=Math.max.apply(null,c.volumes);
+  $('funnelViz').innerHTML=c.volumes.map(function(v,i){
+    var w=32+68*Math.sqrt(v/maxV);
+    var taxaTxt=i<c.taxas.length?' · '+PCT(c.taxas[i],0)+' avançam para a próxima etapa':' · meta de '+BRL(+S.meta);
+    return '<div class="fbar" style="width:'+w+'%"><div class="fname">'+esc(S.stages[i].nome)+'</div><div class="fvol">'+NUM(v)+'</div><div class="fmeta">'+(v/vend/dias).toLocaleString('pt-BR',{maximumFractionDigits:1})+' por vendedor/dia'+taxaTxt+'</div></div>';
+  }).join('');
+  $('kTopo').textContent=NUM(topo);
+  $('kTopoSub').textContent=(S.stages[0].nome||'Oportunidades')+' que precisam entrar para a meta fechar.';
+  $('kPorVendedor').textContent=NUM(topo/vend);
+  $('kPorVendedorSub').textContent='Volume do topo dividido por '+vend+' vendedor(es).';
+  $('kPorDia').textContent=(topo/dias).toLocaleString('pt-BR',{maximumFractionDigits:1});
+  $('kPorDiaSub').textContent='Entradas por dia útil, somando o time todo.';
+  var somaPart=S.channels.reduce(function(a,ch){return a+(+ch.participacao||0);},0);
+  S.channels.forEach(function(ch,i){
+    var el=$('chVol'+i);if(!el)return;
+    var vol=topo*(+ch.participacao||0)/100;
+    el.innerHTML='≈ <b style="color:var(--off)">'+NUM(vol)+'</b> entradas do topo por este canal ('+(vol/dias).toLocaleString('pt-BR',{maximumFractionDigits:1})+'/dia) · origem: '+esc(ch.origem);
+  });
+  var warns=[];
+  if(S.channels.length<5)warns.push('Você tem '+S.channels.length+' canal(is) — o mínimo é 5. Canal único é risco para a meta.');
+  if(Math.round(somaPart)!==100)warns.push('As participações somam '+NUM(somaPart)+'% — ajuste para fechar em 100%.');
+  $('channelWarn').textContent=warns.length?'⚠ '+warns.join(' '):'';
+  var sb=simBoca(c,+S.ticket,vend,dias,+S.sim.bocaExtra||0);
+  $('simBocaOut').innerHTML='<div><span>Entradas extras no topo</span><b>+'+NUM(sb.topoExtra)+'</b></div>'+simOutHTML(sb.fechamentos,sb.faturamento,+S.meta);
+  var st=simTaxa(c,+S.sim.taxaPP||0);
+  $('simTaxaHint').textContent='Menor taxa hoje: '+esc(S.stages[c.gargalo].nome)+' → '+esc(S.stages[c.gargalo+1].nome)+' ('+PCT(c.taxas[c.gargalo],0)+' → '+PCT(st.taxaNova,0)+'), com o mesmo volume de topo.';
+  $('simTaxaOut').innerHTML=simOutHTML(st.fechamentos,st.fechamentos*(+S.ticket),+S.meta);
+  var sk=simTicket(c,+S.ticket,+S.sim.ticketPct||0);
+  $('simTicketOut').innerHTML='<div><span>Novo ticket médio</span><b>'+BRL(sk.ticketNovo)+'</b></div>'+simOutHTML(sk.fechamentos,sk.faturamento,+S.meta);
+  $('bottleneck').innerHTML=bottleneckHTML(c);
+  updateWhats(c);
+}
+function summaryText(c){
+  var vend=Math.max(+S.vendedores||1,1),dias=Math.max(+S.diasUteis||1,1);
+  var lines=['*Funil — Mundo Empreendedor*'];
+  if(S.empresa||S.funilNome)lines.push((S.empresa||'')+(S.funilNome?' · '+S.funilNome:''));
+  if(c){
+    lines.push('Meta: '+BRL(+S.meta)+' · Ticket médio: '+BRL(+S.ticket));
+    lines.push('Fechamentos necessários: '+NUM(c.fechamentos));
+    c.volumes.forEach(function(v,i){lines.push('• '+S.stages[i].nome+': '+NUM(v)+(i<c.taxas.length?' ('+PCT(c.taxas[i],0)+' avançam)':''));});
+    lines.push('Taxa geral do funil: '+PCT(c.taxaGeral,1));
+    lines.push('Plano diário: '+(c.volumes[0]/vend/dias).toLocaleString('pt-BR',{maximumFractionDigits:1})+' atividades por vendedor/dia ('+vend+' vendedor(es), '+dias+' dias úteis)');
+    lines.push('Gargalo: '+S.stages[c.gargalo].nome+' → '+S.stages[c.gargalo+1].nome+' ('+PCT(c.taxas[c.gargalo],0)+')');
+    lines.push('Canais: '+S.channels.map(function(ch){return ch.nome;}).join(', '));
+  }
+  lines.push('Meta não é sorte. É conta de baixo pra cima.');
+  return lines.join('\n');
+}
+function updateWhats(c){$('btnWhats').href='https://wa.me/?text='+encodeURIComponent(summaryText(c));}
+function buildPrint(){
+  var c=calc(),vend=Math.max(+S.vendedores||1,1),dias=Math.max(+S.diasUteis||1,1);
+  var html='<div class="p-brand">Mundo Empreendedor</div><div class="p-rule"></div><p>Negócios conectados. Crescimento com direção.</p>'+
+  '<h1>Funil'+(S.empresa?' — <em>'+esc(S.empresa)+'</em>':'')+'</h1>'+
+  (S.funilNome?'<p><b>'+esc(S.funilNome)+'</b></p>':'')+'<p>Gerado em '+new Date().toLocaleDateString('pt-BR')+'.</p>';
+  if(c){
+    html+='<div class="p-kpis">'+
+    '<div class="p-kpi"><small>Meta</small><b>'+BRL(+S.meta)+'</b><p>Ticket médio '+BRL(+S.ticket)+'</p></div>'+
+    '<div class="p-kpi"><small>Fechamentos necessários</small><b>'+NUM(c.fechamentos)+'</b><p>Taxa geral do funil: '+PCT(c.taxaGeral,1)+'</p></div>'+
+    '<div class="p-kpi"><small>Atividades / vendedor / dia</small><b>'+(c.volumes[0]/vend/dias).toLocaleString('pt-BR',{maximumFractionDigits:1})+'</b><p>'+vend+' vendedor(es) · '+dias+' dias úteis</p></div></div>'+
+    '<section><h2>Etapas e volumes necessários</h2><table><tr><th>Etapa</th><th>Critério de entrada</th><th>Volume</th><th>Taxa p/ próxima</th></tr>'+
+    c.volumes.map(function(v,i){return '<tr><td><b>'+esc(S.stages[i].nome)+'</b></td><td>'+esc(S.stages[i].criterio)+'</td><td>'+NUM(v)+'</td><td>'+(i<c.taxas.length?PCT(c.taxas[i],0):'—')+'</td></tr>';}).join('')+'</table></section>'+
+    '<section><h2>Canais de aquisição</h2><table><tr><th>Canal</th><th>Origem</th><th>Estratégia</th><th>Frequência</th><th>% do topo</th></tr>'+
+    S.channels.map(function(ch){return '<tr><td><b>'+esc(ch.nome)+'</b>'+(ch.best?' (mais lucrativo)':'')+'</td><td>'+esc(ch.origem)+'</td><td>'+esc(ch.estrategia)+'</td><td>'+esc(ch.frequencia)+'</td><td>'+NUM(ch.participacao)+'%</td></tr>';}).join('')+'</table></section>';
+    var sb=simBoca(c,+S.ticket,vend,dias,+S.sim.bocaExtra||0),st=simTaxa(c,+S.sim.taxaPP||0),sk=simTicket(c,+S.ticket,+S.sim.ticketPct||0);
+    html+='<section><h2>Simulações</h2><table><tr><th>Alavanca</th><th>Fechamentos</th><th>Faturamento</th><th>Ganho sobre a meta</th></tr>'+
+    '<tr><td>Aumentar a boca (+'+NUM(S.sim.bocaExtra)+' atividade/vendedor/dia)</td><td>'+NUM(sb.fechamentos)+'</td><td>'+BRL(sb.faturamento)+'</td><td>'+BRL(sb.faturamento-(+S.meta))+'</td></tr>'+
+    '<tr><td>Melhorar a menor taxa (+'+NUM(S.sim.taxaPP)+' p.p. em '+esc(S.stages[c.gargalo].nome)+' → '+esc(S.stages[c.gargalo+1].nome)+')</td><td>'+NUM(st.fechamentos)+'</td><td>'+BRL(st.fechamentos*(+S.ticket))+'</td><td>'+BRL(st.fechamentos*(+S.ticket)-(+S.meta))+'</td></tr>'+
+    '<tr><td>Melhorar o ticket (+'+NUM(S.sim.ticketPct)+'%, para '+BRL(sk.ticketNovo)+')</td><td>'+NUM(sk.fechamentos)+'</td><td>'+BRL(sk.faturamento)+'</td><td>'+BRL(sk.faturamento-(+S.meta))+'</td></tr></table></section>'+
+    '<section><h2>Gargalo</h2><p>A menor taxa está em <b>'+esc(S.stages[c.gargalo].nome)+' → '+esc(S.stages[c.gargalo+1].nome)+'</b> ('+PCT(c.taxas[c.gargalo],0)+'). É onde a energia rende mais.</p></section>';
+  }else html+='<p>Preencha meta, ticket e taxas para gerar o relatório completo.</p>';
+  if(S.plan.length)html+='<section><h2>Plano de ação</h2><table><tr><th>Ação</th><th>Dono</th><th>Prazo</th></tr>'+
+    S.plan.map(function(p){return '<tr><td>'+esc(p.acao)+'</td><td>'+esc(p.dono||'—')+'</td><td>'+(p.prazo?new Date(p.prazo+'T12:00:00').toLocaleDateString('pt-BR'):'—')+'</td></tr>';}).join('')+'</table></section>';
+  html+='<div class="p-foot">Mundo Empreendedor · SERVIR · ENTREGAR · PERTENCER</div>';
+  $('printReport').innerHTML=html;
+}
+function renderAll(){bindStatic();renderStages();renderRates();renderChannels();renderPlan();renderSaved();updateResults();}
+$('btnAddStage').onclick=function(){
+  if(S.stages.length>=5)return;
+  S.stages.splice(S.stages.length-1,0,{nome:'Nova etapa',criterio:''});
+  S.rates.splice(S.rates.length-1,0,{base:10,result:5});
+  save();renderStages();renderRates();updateResults();
+};
+$('btnAddChannel').onclick=function(){S.channels.push({nome:'Novo canal',origem:'lead',estrategia:'',frequencia:'',participacao:0});save();renderChannels();updateResults();};
+$('btnAddPlan').onclick=function(){S.plan.push({acao:'',dono:'',prazo:''});save();renderPlan();};
+$('btnGenPlan').onclick=function(){
+  var c=calc();if(!c)return;
+  var de=S.stages[c.gargalo].nome,para=S.stages[c.gargalo+1].nome;
+  S.plan=[
+    {acao:'Revisar com o time o critério de entrada de "'+para+'" e o que trava a passagem de '+de,dono:'',prazo:''},
+    {acao:'Treinar a passagem '+de+' → '+para+' (abordagem, qualificação e próximo passo marcado)',dono:'',prazo:''},
+    {acao:'Acompanhar a taxa de '+de+' → '+para+' toda semana, por vendedor, até sair de '+PCT(c.taxas[c.gargalo],0),dono:'',prazo:''},
+    {acao:'Cobrar o plano diário: '+(c.volumes[0]/Math.max(+S.vendedores||1,1)/Math.max(+S.diasUteis||1,1)).toLocaleString('pt-BR',{maximumFractionDigits:1})+' atividades por vendedor/dia no topo do funil',dono:'',prazo:''}
+  ];
+  save();renderPlan();
+};
+$('btnNew').onclick=function(){if(confirm('Começar um funil novo? O atual continua na lista se você salvou.')){S=defaultState();save();renderAll();window.scrollTo({top:0,behavior:'smooth'});}};
+$('btnSaveList').onclick=function(){
+  var copy=JSON.parse(JSON.stringify(S));copy.savedAt=Date.now();
+  var idx=store.saved.findIndex(function(f){return f.id===copy.id;});
+  if(idx>=0)store.saved[idx]=copy;else store.saved.unshift(copy);
+  save();renderSaved();
+  $('savedNote').textContent='Funil salvo na lista ✓';
+};
+$('btnPdf').onclick=function(){buildPrint();window.print();};
+window.addEventListener('beforeprint',buildPrint);
+renderAll();
+</script>
+</body>
+</html>
